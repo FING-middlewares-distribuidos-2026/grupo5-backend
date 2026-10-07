@@ -17,7 +17,6 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
@@ -41,7 +40,6 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @Transactional
     public AuthResponseDTO registrar(RegisterRequestDTO request) {
         String email = normalizarEmail(request.email());
         if (usuarioRepository.existsByEmailIgnoreCaseAndEliminadoFalse(email)) {
@@ -59,7 +57,6 @@ public class AuthService {
         return respuesta(usuario);
     }
 
-    @Transactional(readOnly = true)
     public AuthResponseDTO iniciarSesion(LoginRequestDTO request) {
         String email = normalizarEmail(request.email());
         try {

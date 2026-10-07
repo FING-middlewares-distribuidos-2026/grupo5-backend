@@ -15,7 +15,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
 import java.util.Set;
@@ -37,7 +36,6 @@ public class PublicacionService extends BaseService<Publicacion, PublicacionDTO>
         this.usuarioRepository = usuarioRepository;
     }
 
-    @Transactional(readOnly = true)
     public PublicacionPageDTO listar(int pagina, int tamanio) {
         int paginaSegura = Math.max(pagina, 0);
         int tamanioSeguro = Math.min(Math.max(tamanio, 1), 100);
@@ -49,12 +47,10 @@ public class PublicacionService extends BaseService<Publicacion, PublicacionDTO>
         return PublicacionPageDTO.desde(resultado);
     }
 
-    @Transactional(readOnly = true)
     public PublicacionDTO obtenerActiva(String id) {
         return adaptador.toDTO(buscarActiva(id));
     }
 
-    @Transactional
     public PublicacionDTO crear(String usuarioId, CrearPublicacionRequestDTO request) {
         String texto = request.texto() == null ? "" : request.texto().trim();
         if (texto.isEmpty() && request.imagen() == null) {
@@ -71,7 +67,6 @@ public class PublicacionService extends BaseService<Publicacion, PublicacionDTO>
         return adaptador.toDTO(publicacionRepository.save(publicacion));
     }
 
-    @Transactional
     public void eliminar(String usuarioId, String publicacionId) {
         Publicacion publicacion = buscarActiva(publicacionId);
         if (!publicacion.getUsuario().getId().equals(usuarioId)) {
@@ -79,6 +74,7 @@ public class PublicacionService extends BaseService<Publicacion, PublicacionDTO>
                     "Sólo el autor puede eliminar la publicación.");
         }
         publicacion.setEliminado(true);
+        publicacionRepository.save(publicacion);
     }
 
     private Publicacion buscarActiva(String id) {

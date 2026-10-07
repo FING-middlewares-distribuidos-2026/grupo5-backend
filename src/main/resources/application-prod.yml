@@ -1,12 +1,16 @@
-spring:
-  datasource:
-    url: ${DB_URL}
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
-
 security:
   jwt:
     secret: ${JWT_SECRET}
 
 server:
   forward-headers-strategy: framework
+
+---
+spring:
+  config:
+    activate:
+      on-profile: "prod & !cassandra"
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}

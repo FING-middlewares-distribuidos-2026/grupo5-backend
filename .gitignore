@@ -5,3 +5,9 @@ target/
 .env
 .env.local
 *.log
+
+.env.cluster
+.env.cluster.example
+CONEXION_CLUSTER_LOCAL.md
+KUBERNETES.md
+resumen.md

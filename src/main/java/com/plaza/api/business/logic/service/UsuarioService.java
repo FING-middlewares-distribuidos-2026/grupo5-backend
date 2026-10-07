@@ -7,7 +7,6 @@ import com.plaza.api.business.logic.error.ErrorServiceException;
 import com.plaza.api.business.persistence.repository.UsuarioRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UsuarioService extends BaseService<Usuario, UsuarioDTO> {
@@ -19,7 +18,6 @@ public class UsuarioService extends BaseService<Usuario, UsuarioDTO> {
         this.usuarioRepository = usuarioRepository;
     }
 
-    @Transactional(readOnly = true)
     public UsuarioDTO obtenerActual(String usuarioId) {
         return usuarioRepository.findById(usuarioId)
                 .filter(usuario -> !usuario.isEliminado())

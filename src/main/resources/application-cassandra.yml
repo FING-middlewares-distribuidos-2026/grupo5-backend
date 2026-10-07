@@ -1,0 +1,19 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
+      - org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+app:
+  cassandra:
+    contact-points: ${CASSANDRA_CONTACT_POINTS}
+    port: ${CASSANDRA_PORT:9042}
+    datacenter: ${CASSANDRA_LOCAL_DATACENTER}
+    keyspace: ${CASSANDRA_KEYSPACE}
+    username: ${CASSANDRA_USERNAME:}
+    password: ${CASSANDRA_PASSWORD:}
+    local-forward: ${CASSANDRA_LOCAL_FORWARD:false}
+security:
+  jwt:
+    secret: ${JWT_SECRET}

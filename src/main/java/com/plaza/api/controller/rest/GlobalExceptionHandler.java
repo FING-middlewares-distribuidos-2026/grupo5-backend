@@ -51,6 +51,12 @@ public class GlobalExceptionHandler {
                 "La operación entra en conflicto con datos existentes.", request, null);
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ResponseEntity<ApiErrorResponse> handleLargeFile(Exception exception, HttpServletRequest request) {
+        return response(HttpStatus.PAYLOAD_TOO_LARGE, "file_too_large",
+                "El archivo supera el tamaño permitido.", request, null);
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiErrorResponse> handleUnexpected(Exception exception, HttpServletRequest request) {
         log.error("Error no controlado en {}", request.getRequestURI(), exception);

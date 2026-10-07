@@ -3,13 +3,13 @@ package com.plaza.api.business.persistence.repository;
 import com.plaza.api.business.domain.entity.BaseEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.repository.NoRepositoryBean;
+import java.util.List;
+import java.util.Optional;
 
-@NoRepositoryBean
-public interface BaseRepository<T extends BaseEntity>
-        extends JpaRepository<T, String>, JpaSpecificationExecutor<T> {
-
+public interface BaseRepository<T extends BaseEntity> {
+    <S extends T> S save(S entity);
+    <S extends T> S saveAndFlush(S entity);
+    Optional<T> findById(String id);
+    List<T> findAll();
     Page<T> findByEliminadoFalse(Pageable pageable);
 }

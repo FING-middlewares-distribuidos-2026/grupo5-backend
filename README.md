@@ -40,12 +40,12 @@ Requisitos: Java 21, Maven 3.9+ y Docker.
 
 ```bash
 docker compose up -d db
-./mvnw spring-boot:run
+bash ./mvnw spring-boot:run
 ```
 
 La API queda disponible en `http://localhost:8080`. Antes de desplegar, definir un `JWT_SECRET` aleatorio de al menos 32 caracteres y credenciales PostgreSQL propias. Las variables admitidas están en `.env.example`.
 
-El perfil `prod` exige explícitamente `DB_URL`, `DB_USER`, `DB_PASSWORD` y `JWT_SECRET`; la aplicación no arranca en producción si falta alguno.
+En modo SQL, el perfil `prod` exige explícitamente `DB_URL`, `DB_USER`, `DB_PASSWORD` y `JWT_SECRET`; la aplicación no arranca en producción si falta alguno.
 
 ## Autenticación
 
@@ -80,13 +80,29 @@ Ejemplo de creación:
 }
 ```
 
-`refS3` representa una clave ya almacenada en S3. Este alcance persiste y relaciona sus metadatos; la carga binaria/presigned URL corresponde al adaptador de almacenamiento S3.
+`refS3` representa la clave almacenada en S3. Con `STORAGE_S3_ENABLED=true`,
+`POST /api/v1/imagenes` y `POST /api/v1/archivos` reciben multipart `file` y devuelven
+`refS3`, `contentType` y `size`. `GET /api/v1/imagenes?key=...` y `/api/v1/archivos?key=...`
+descargan el objeto con JWT del propietario.
+
+## Cassandra y SeaweedFS en Kubernetes
+
+La configuración predeterminada conserva PostgreSQL/JPA. El perfil `cassandra`
+reemplaza los repositorios SQL por adaptadores Cassandra para usuarios, publicaciones
+y metadatos, sin cambiar los DTOs ni la autenticación. Los binarios se almacenan en S3.
+
+Seguir [KUBERNETES.md](KUBERNETES.md) para descubrir Services y credenciales, preparar
+el esquema, iniciar localmente o desplegar en el cluster y probar el flujo completo.
+Los ejemplos [.env.cluster.example](.env.cluster.example) y
+[deploy/backend.example.yaml](deploy/backend.example.yaml) no incluyen secretos.
+El documento DEPLOY_LOCAL_UBUNTU.md describe el despliegue SQL anterior; para esta
+integración usar KUBERNETES.md.
 
 ## Verificación
 
 ```bash
-./mvnw test
-./mvnw package
+bash ./mvnw test
+bash ./mvnw package
 ```
 
 Flyway crea el esquema y Hibernate lo valida; no se usa `ddl-auto=update`.
