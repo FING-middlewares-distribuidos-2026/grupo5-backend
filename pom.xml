@@ -11,11 +11,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.plaza</groupId>
-    <artifactId>plaza-api</artifactId>
+    <groupId>com.twitter</groupId>
+    <artifactId>twitter-api</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>plaza-api</name>
-    <description>API REST de Plaza</description>
+    <name>twitter-api</name>
+    <description>API REST de Twitter</description>
 
     <properties>
         <java.version>21</java.version>
