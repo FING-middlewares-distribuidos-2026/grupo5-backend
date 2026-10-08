@@ -6,7 +6,7 @@ COPY src ./src
 RUN mvn package -DskipTests -B
 
 FROM eclipse-temurin:21-jre-jammy
-RUN useradd --system --uid 10001 plaza
+RUN useradd --system --uid 10001 twitter
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 USER 10001

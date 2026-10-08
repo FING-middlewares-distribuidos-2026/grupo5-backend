@@ -1,6 +1,6 @@
-# Plaza API: pendientes y despliegue local en Ubuntu
+# Twitter API: pendientes y despliegue local en Ubuntu
 
-Este documento describe el estado actual de `plaza-api`, lo que falta para integrar
+Este documento describe el estado actual de `twitter-api`, lo que falta para integrar
 SeaweedFS mediante su API compatible con S3 y cómo levantar el stack localmente con
 Docker Compose en Ubuntu.
 
@@ -27,7 +27,7 @@ conecta a SeaweedFS, no sube archivos y no verifica que el objeto exista.
 Navegador
    | JSON + solicitud de URL prefirmada
    v
-Plaza API --------------------> PostgreSQL
+Twitter API --------------------> PostgreSQL
    |                               usuarios, posts y metadatos
    | firma URL S3 / HeadObject
    v
@@ -44,7 +44,7 @@ El flujo recomendado para una imagen es:
 5. La API ejecuta `HeadObject`, comprueba metadatos y recién entonces guarda la
    publicación y `ref_s3` en PostgreSQL.
 
-Así, el binario no pasa por la memoria ni por el filesystem de los pods de Plaza.
+Así, el binario no pasa por la memoria ni por el filesystem de los pods de Twitter.
 
 ## 3. Trabajo pendiente en la API
 
@@ -70,8 +70,8 @@ Variables propuestas:
 ```dotenv
 STORAGE_S3_ENDPOINT=http://seaweedfs:8333
 STORAGE_S3_REGION=us-east-1
-STORAGE_S3_BUCKET=plaza
-STORAGE_S3_ACCESS_KEY=plaza
+STORAGE_S3_BUCKET=twitter
+STORAGE_S3_ACCESS_KEY=twitter
 STORAGE_S3_SECRET_KEY=cambiar-en-cada-entorno
 STORAGE_S3_PATH_STYLE=true
 STORAGE_S3_PRESIGN_TTL=PT10M
@@ -124,7 +124,7 @@ Respuesta sugerida:
 ```json
 {
   "objectKey": "usuarios/USER_ID/publicaciones/UUID.webp",
-  "uploadUrl": "http://localhost:8333/plaza/...",
+  "uploadUrl": "http://localhost:8333/twitter/...",
   "expiresAt": "2026-09-26T23:00:00Z",
   "requiredHeaders": {
     "Content-Type": "image/webp"
@@ -144,7 +144,7 @@ verificada en SeaweedFS. No debe confiar en un `refS3` libre suministrado por el
   subirlo o haciendo pasar el archivo por un proceso de validación dedicado.
 - Configurar CORS del bucket/gateway sólo para los orígenes necesarios.
 - Mantener las credenciales fuera de Git.
-- Usar credenciales con permisos limitados al bucket de Plaza.
+- Usar credenciales con permisos limitados al bucket de Twitter.
 - No devolver la access key ni la secret key al frontend.
 - Utilizar HTTPS fuera del entorno local.
 
@@ -166,7 +166,7 @@ Para el primer alcance local alcanza con:
 
 Para producción puede incorporarse outbox/eventos y una política de lifecycle.
 
-### 3.6. Varias réplicas de Plaza
+### 3.6. Varias réplicas de Twitter
 
 Antes de ejecutar varios pods o contenedores:
 
@@ -230,10 +230,10 @@ Documentación oficial:
 
 ## 5. Obtener y preparar el proyecto
 
-Ubicarse en el directorio que contiene `plaza-api`:
+Ubicarse en el directorio que contiene `twitter-api`:
 
 ```bash
-cd /ruta/al/workspace/middlewares/plaza-api
+cd /ruta/al/workspace/middlewares/twitter-api
 ```
 
 Crear `.env.local` sin versionarlo:
@@ -241,14 +241,14 @@ Crear `.env.local` sin versionarlo:
 ```bash
 JWT_SECRET_VALUE="$(openssl rand -hex 32)"
 cat > .env.local <<EOF
-POSTGRES_DB=plaza
-POSTGRES_USER=plaza
-POSTGRES_PASSWORD=plaza-local-password
+POSTGRES_DB=twitter
+POSTGRES_USER=twitter
+POSTGRES_PASSWORD=twitter-local-password
 JWT_SECRET=${JWT_SECRET_VALUE}
 CORS_ALLOWED_ORIGINS=http://localhost:5173
-SEAWEEDFS_ACCESS_KEY=plaza
-SEAWEEDFS_SECRET_KEY=plaza-seaweed-local-secret
-SEAWEEDFS_BUCKET=plaza
+SEAWEEDFS_ACCESS_KEY=twitter
+SEAWEEDFS_SECRET_KEY=twitter-seaweed-local-secret
+SEAWEEDFS_BUCKET=twitter
 EOF
 unset JWT_SECRET_VALUE
 ```
@@ -271,7 +271,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - plaza_postgres:/var/lib/postgresql/data
+      - twitter_postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
@@ -290,7 +290,7 @@ services:
       - "8888:8888"
       - "9333:9333"
     volumes:
-      - plaza_seaweed:/data
+      - twitter_seaweed:/data
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:8333/healthz"]
       interval: 5s
@@ -327,8 +327,8 @@ services:
     restart: unless-stopped
 
 volumes:
-  plaza_postgres:
-  plaza_seaweed:
+  twitter_postgres:
+  twitter_seaweed:
 ```
 
 La versión de SeaweedFS está fijada para que el entorno sea reproducible. Antes de una
@@ -364,7 +364,7 @@ Flyway debe aplicar las migraciones y posteriormente Hibernate debe validar el e
 
 ```bash
 sudo docker compose --env-file .env.local exec db \
-  pg_isready -U plaza -d plaza
+  pg_isready -U twitter -d twitter
 ```
 
 ### 8.2. SeaweedFS
@@ -383,18 +383,18 @@ Interfaces locales útiles:
 Para comprobar operaciones S3 puede utilizarse AWS CLI contra el endpoint local:
 
 ```bash
-AWS_ACCESS_KEY_ID=plaza \
-AWS_SECRET_ACCESS_KEY=plaza-seaweed-local-secret \
+AWS_ACCESS_KEY_ID=twitter \
+AWS_SECRET_ACCESS_KEY=twitter-seaweed-local-secret \
 aws --endpoint-url http://localhost:8333 s3 ls
 
-printf 'prueba plaza\n' > /tmp/plaza-s3-test.txt
-AWS_ACCESS_KEY_ID=plaza \
-AWS_SECRET_ACCESS_KEY=plaza-seaweed-local-secret \
+printf 'prueba twitter\n' > /tmp/twitter-s3-test.txt
+AWS_ACCESS_KEY_ID=twitter \
+AWS_SECRET_ACCESS_KEY=twitter-seaweed-local-secret \
 aws --endpoint-url http://localhost:8333 \
-  s3 cp /tmp/plaza-s3-test.txt s3://plaza/pruebas/plaza-s3-test.txt
+  s3 cp /tmp/twitter-s3-test.txt s3://twitter/pruebas/twitter-s3-test.txt
 ```
 
-### 8.3. Plaza API
+### 8.3. Twitter API
 
 ```bash
 curl --fail http://localhost:8080/actuator/health
@@ -409,7 +409,7 @@ curl --fail-with-body \
   http://localhost:8080/api/v1/auth/registro
 ```
 
-Hasta implementar el adaptador S3, el health check de Plaza no demuestra conectividad con
+Hasta implementar el adaptador S3, el health check de Twitter no demuestra conectividad con
 SeaweedFS y el flujo de imágenes no estará completo.
 
 ## 9. Detener o reiniciar
@@ -438,7 +438,7 @@ sudo docker compose --env-file .env.local down --volumes
 No se puede escalar `api` mientras todas las instancias intenten publicar
 `8080:8080`. Para probar réplicas se debe:
 
-1. reemplazar `ports` por `expose: ["8080"]` en `api`;
+1. reemtwitterr `ports` por `expose: ["8080"]` en `api`;
 2. agregar Nginx, Traefik o Caddy como entrada única;
 3. publicar solamente el puerto del balanceador;
 4. levantar las réplicas:
@@ -460,7 +460,7 @@ La preparación local estará completa cuando:
 - [ ] exista limpieza de objetos huérfanos;
 - [ ] haya pruebas de integración contra SeaweedFS real;
 - [ ] el health/readiness check refleje las dependencias requeridas;
-- [ ] el Compose levante PostgreSQL, SeaweedFS y Plaza con un solo comando;
+- [ ] el Compose levante PostgreSQL, SeaweedFS y Twitter con un solo comando;
 - [ ] reiniciar el contenedor de la API no pierda publicaciones ni imágenes;
 - [ ] dos o más instancias de la API acepten indistintamente el mismo JWT.
 

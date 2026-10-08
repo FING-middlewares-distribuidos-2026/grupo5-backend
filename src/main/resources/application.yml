@@ -4,11 +4,11 @@ spring:
       max-file-size: ${STORAGE_MAX_FILE_SIZE:10MB}
       max-request-size: ${STORAGE_MAX_REQUEST_SIZE:11MB}
   application:
-    name: plaza-api
+    name: twitter-api
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/plaza}
-    username: ${DB_USER:plaza}
-    password: ${DB_PASSWORD:plaza}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/twitter}
+    username: ${DB_USER:twitter}
+    password: ${DB_PASSWORD:twitter}
   jpa:
     open-in-view: false
     hibernate:
@@ -30,9 +30,9 @@ server:
 
 security:
   jwt:
-    secret: ${JWT_SECRET:plaza-desarrollo-cambiar-este-secreto-antes-de-produccion-2026}
-    issuer: ${JWT_ISSUER:plaza-api}
-    audience: ${JWT_AUDIENCE:plaza-clients}
+    secret: ${JWT_SECRET:twitter-desarrollo-cambiar-este-secreto-antes-de-produccion-2026}
+    issuer: ${JWT_ISSUER:twitter-api}
+    audience: ${JWT_AUDIENCE:twitter-clients}
     expiration: ${JWT_EXPIRATION:PT15M}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
