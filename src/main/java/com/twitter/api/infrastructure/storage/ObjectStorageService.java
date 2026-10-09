@@ -41,8 +41,6 @@ public class ObjectStorageService {
         }
     }
     public ResponseInputStream<GetObjectResponse> read(String userId, String key) {
-        if (!key.startsWith("uploads/" + userId + "/")) throw new ErrorServiceException(
-                HttpStatus.FORBIDDEN, "not_file_owner", "Sólo el autor puede leer el archivo.");
         try {
             return s3.getObject(GetObjectRequest.builder().bucket(bucket).key(key).build());
         } catch (S3Exception exception) {
