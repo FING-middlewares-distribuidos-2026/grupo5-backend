@@ -83,7 +83,7 @@ Ejemplo de creación:
 `refS3` representa la clave almacenada en S3. Con `STORAGE_S3_ENABLED=true`,
 `POST /api/v1/imagenes` y `POST /api/v1/archivos` reciben multipart `file` y devuelven
 `refS3`, `contentType` y `size`. `GET /api/v1/imagenes?key=...` y `/api/v1/archivos?key=...`
-descargan el objeto con JWT del propietario.
+descargan el objeto con JWT de cualquier usuario autenticado.
 
 ## Cassandra y SeaweedFS en Kubernetes
 
