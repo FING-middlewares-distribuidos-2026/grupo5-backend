@@ -39,9 +39,33 @@ jobs:
       - name: Run tests
         run: bash ./mvnw --batch-mode --no-transfer-progress test
 
-  publish:
-    name: 2. Docker image (GHCR)
+  build:
+    name: 2. Docker build
     needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # Misma build que publish pero sin subir: valida el Dockerfile en cada PR
+      # y deja la cache lista para que publish no recompile todo.
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publish:
+    name: 3. Docker image (GHCR)
+    needs: build
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -122,7 +146,7 @@ jobs:
           printf 'Published image: `%s:%s`\n' "$IMAGE" "$VERSION" >> "$GITHUB_STEP_SUMMARY"
 
   update-cluster-config:
-    name: 3. PR to cluster config
+    name: 4. PR to cluster config
     needs: publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
